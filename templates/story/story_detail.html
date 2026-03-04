@@ -1,0 +1,411 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Story Detail - {{ project.title }}{% endblock %}
+
+{% block content %}
+<div class="story-detail-container">
+    <div class="story-detail-header">
+        <a href="{% url 'project_detail' project.id %}" class="btn-back">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Back to Project
+        </a>
+        
+        <div class="story-actions">
+            {% if is_author or is_owner %}
+            <a href="{% url 'story_update' project.id story.id %}" class="btn btn-secondary">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M11 2L14 5L6 13H3V10L11 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+                Edit Story
+            </a>
+            <form method="post" action="{% url 'story_delete' project.id story.id %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this story? This action cannot be undone.');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="story-detail-card">
+        <div class="story-meta-header">
+            <div class="story-badges">
+                <span class="badge badge-impact-{{ story.impact_level|lower }}">
+                    {{ story.get_impact_level_display }}
+                </span>
+                {% if story.is_processed %}
+                <span class="badge badge-success">
+                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                        <path d="M2 6L5 9L10 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Processed
+                </span>
+                {% endif %}
+            </div>
+            <div class="story-meta-info">
+                <span class="story-author">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                        <circle cx="7" cy="5" r="2.5" stroke="currentColor" stroke-width="1.5"/>
+                        <path d="M2 12C2 9.5 4.5 8 7 8C9.5 8 12 9.5 12 12" stroke="currentColor" stroke-width="1.5"/>
+                    </svg>
+                    {{ story.author.full_name|default:story.author.email }}
+                </span>
+                <span class="story-timestamp">{{ story.created_at|date:"M d, Y • g:i A" }}</span>
+                {% if story.updated_at != story.created_at %}
+                <span class="story-updated">(edited {{ story.updated_at|timesince }} ago)</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="story-content-section">
+            <h3>Context Update</h3>
+            <div class="story-content">
+                {{ story.content|linebreaks }}
+            </div>
+        </div>
+
+        {% if story.llm_analysis %}
+        <div class="story-analysis-section">
+            <h3>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                    <path d="M9 2L11 7L16 8L12.5 11.5L13.5 16.5L9 14L4.5 16.5L5.5 11.5L2 8L7 7L9 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+                AI Analysis
+            </h3>
+            <div class="analysis-content">
+                {{ story.llm_analysis|linebreaks }}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="story-impact-section">
+            <h3>Task Impact</h3>
+            <div class="impact-stats-grid">
+                <div class="impact-stat-card">
+                    <div class="impact-icon create">+</div>
+                    <div class="impact-details">
+                        <span class="impact-value">{{ story.tasks_created }}</span>
+                        <span class="impact-label">Tasks Created</span>
+                    </div>
+                </div>
+                <div class="impact-stat-card">
+                    <div class="impact-icon modify">~</div>
+                    <div class="impact-details">
+                        <span class="impact-value">{{ story.tasks_modified }}</span>
+                        <span class="impact-label">Tasks Modified</span>
+                    </div>
+                </div>
+                <div class="impact-stat-card">
+                    <div class="impact-icon archive">×</div>
+                    <div class="impact-details">
+                        <span class="impact-value">{{ story.tasks_archived }}</span>
+                        <span class="impact-label">Tasks Archived</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if generated_tasks %}
+        <div class="generated-tasks-section">
+            <h3>Tasks Generated by This Story</h3>
+            <div class="tasks-list">
+                {% for task in generated_tasks %}
+                <div class="task-card">
+                    <div class="task-status">
+                        {% if task.is_completed %}
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <rect x="3" y="3" width="14" height="14" rx="2" fill="var(--n8n-green)"/>
+                            <path d="M6 10L9 13L14 8" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        {% else %}
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" stroke-width="2"/>
+                        </svg>
+                        {% endif %}
+                    </div>
+                    <div class="task-info">
+                        <h4 class="{% if task.is_completed %}completed{% endif %}">{{ task.title }}</h4>
+                        {% if task.description %}
+                        <p>{{ task.description|truncatewords:20 }}</p>
+                        {% endif %}
+                        {% if task.assigned_to %}
+                        <div class="task-assigned">
+                            Assigned to: {{ task.assigned_to.full_name|default:task.assigned_to.email }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.story-detail-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.story-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--n8n-text-light);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.btn-back:hover {
+    color: var(--n8n-orange);
+}
+
+.story-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.story-detail-card {
+    background: white;
+    border: 1px solid var(--n8n-border);
+    border-radius: 8px;
+    padding: 32px;
+}
+
+.story-meta-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 2px solid var(--n8n-border);
+}
+
+.story-badges {
+    display: flex;
+    gap: 8px;
+}
+
+.badge-success {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4CAF50;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.story-meta-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.story-author {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--n8n-text-dark);
+}
+
+.story-timestamp {
+    font-size: 13px;
+    color: var(--n8n-text-light);
+}
+
+.story-updated {
+    font-size: 12px;
+    color: var(--n8n-text-light);
+    font-style: italic;
+}
+
+.story-content-section,
+.story-analysis-section,
+.story-impact-section,
+.generated-tasks-section {
+    margin-bottom: 32px;
+}
+
+.story-content-section:last-child,
+.story-analysis-section:last-child,
+.story-impact-section:last-child,
+.generated-tasks-section:last-child {
+    margin-bottom: 0;
+}
+
+.story-content-section h3,
+.story-analysis-section h3,
+.story-impact-section h3,
+.generated-tasks-section h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--n8n-text-dark);
+    margin: 0 0 16px 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.story-analysis-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--n8n-orange);
+}
+
+.story-analysis-section h3 svg {
+    color: var(--n8n-orange);
+}
+
+.story-content {
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--n8n-text-dark);
+    white-space: pre-wrap;
+}
+
+.analysis-content {
+    background: linear-gradient(135deg, rgba(255, 108, 55, 0.05) 0%, rgba(255, 108, 55, 0.02) 100%);
+    border: 1px solid rgba(255, 108, 55, 0.2);
+    border-radius: 6px;
+    padding: 20px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--n8n-text-dark);
+}
+
+.impact-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.impact-stat-card {
+    background: var(--n8n-bg-light);
+    border: 1px solid var(--n8n-border);
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.impact-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.impact-icon.create {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4CAF50;
+}
+
+.impact-icon.modify {
+    background: rgba(255, 152, 0, 0.1);
+    color: #FF9800;
+}
+
+.impact-icon.archive {
+    background: rgba(158, 158, 158, 0.1);
+    color: #9E9E9E;
+}
+
+.impact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.impact-value {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--n8n-text-dark);
+    line-height: 1;
+}
+
+.impact-label {
+    font-size: 12px;
+    color: var(--n8n-text-light);
+}
+
+.tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.task-card {
+    background: var(--n8n-bg-light);
+    border: 1px solid var(--n8n-border);
+    border-radius: 6px;
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+}
+
+.task-status {
+    flex-shrink: 0;
+}
+
+.task-status svg {
+    color: var(--n8n-border);
+}
+
+.task-info h4 {
+    margin: 0 0 8px 0;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--n8n-text-dark);
+}
+
+.task-info h4.completed {
+    text-decoration: line-through;
+    color: var(--n8n-text-light);
+}
+
+.task-info p {
+    margin: 0 0 8px 0;
+    font-size: 13px;
+    color: var(--n8n-text-base);
+    line-height: 1.5;
+}
+
+.task-assigned {
+    font-size: 12px;
+    color: var(--n8n-text-light);
+}
+
+@media (max-width: 768px) {
+    .impact-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .story-meta-header {
+        flex-direction: column;
+        gap: 16px;
+    }
+    
+    .story-meta-info {
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}

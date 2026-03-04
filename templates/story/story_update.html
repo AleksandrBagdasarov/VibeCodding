@@ -1,0 +1,544 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Story - {{ project.title }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+        
+        .header {
+            background: white;
+            border-bottom: 1px solid #e5e5e5;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+        }
+        
+        .btn-secondary {
+            background: white;
+            border: 1px solid #e5e5e5;
+            color: #1a1a1a;
+        }
+        
+        .btn-secondary:hover {
+            background: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .story-card {
+            background: white;
+            border-radius: 8px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .story-card h2 {
+            margin-bottom: 1rem;
+            color: #1a1a1a;
+        }
+        
+        .story-card p {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #e5e5e5;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 150px;
+            transition: border-color 0.2s;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #FF6C37;
+            box-shadow: 0 0 0 3px rgba(255, 108, 55, 0.1);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+        
+        .btn-submit {
+            background: #FF6C37;
+            color: white;
+            padding: 1rem 2rem;
+        }
+        
+        .btn-submit:hover:not(:disabled) {
+            background: #e55a2b;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(255, 108, 55, 0.3);
+        }
+        
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-preview {
+            background: white;
+            border: 1px solid #e5e5e5;
+            color: #1a1a1a;
+            padding: 1rem 2rem;
+        }
+        
+        .btn-preview:hover:not(:disabled) {
+            background: #f5f5f5;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FF6C37;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .preview-results {
+            display: none;
+            margin-top: 2rem;
+            padding: 2rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .preview-results.active {
+            display: block;
+        }
+        
+        .preview-results h3 {
+            margin-bottom: 1rem;
+            color: #1a1a1a;
+        }
+        
+        .impact-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+        }
+        
+        .impact-high { background: #fee; color: #dc3545; }
+        .impact-medium { background: #fff9e6; color: #ffc107; }
+        .impact-low { background: #e8f5e9; color: #28a745; }
+        
+        .analysis-text {
+            margin-bottom: 1.5rem;
+            line-height: 1.8;
+            color: #666;
+        }
+        
+        .task-actions {
+            margin-top: 1.5rem;
+        }
+        
+        .task-actions h4 {
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #666;
+        }
+        
+        .task-action-item {
+            background: white;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            border-left: 3px solid #FF6C37;
+        }
+        
+        .action-type {
+            font-weight: 600;
+            color: #FF6C37;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+        
+        .action-title {
+            font-weight: 500;
+            margin: 0.5rem 0;
+        }
+        
+        .action-reason {
+            font-size: 0.875rem;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #dc3545;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .error-message.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Edit Story: {{ project.title }}</h1>
+        <a href="{% url 'story_detail' project.id story.id %}" class="btn btn-secondary">Cancel</a>
+    </div>
+    
+    <div class="container">
+        <div class="story-card">
+            <h2>Update Story Context</h2>
+            <p>Edit your story and regenerate the AI analysis and task recommendations.</p>
+            
+            <div class="error-message" id="errorMessage"></div>
+            
+            <form id="storyForm">
+                <div class="form-group">
+                    <label for="content">Story Content</label>
+                    <textarea 
+                        id="content" 
+                        name="content" 
+                        placeholder="Update your context about the project..."
+                        required>{{ story.content }}</textarea>
+                </div>
+                
+                <div class="checkbox-group">
+                    <input type="checkbox" id="autoApply" name="auto_apply_changes" checked>
+                    <label for="autoApply">Automatically apply recommended task changes</label>
+                </div>
+                
+                <div class="actions">
+                    <button type="button" class="btn btn-preview" id="previewBtn">
+                        Preview Impact
+                    </button>
+                    <button type="submit" class="btn btn-submit btn-submit" id="submitBtn">
+                        Save & Apply Changes
+                    </button>
+                </div>
+            </form>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing impact on your tasks...</p>
+            </div>
+            
+            <div class="preview-results" id="previewResults">
+                <h3>Impact Analysis</h3>
+                <div id="impactBadge"></div>
+                <div class="analysis-text" id="analysisText"></div>
+                
+                <div class="task-actions">
+                    <h4>Recommended Task Changes</h4>
+                    <div id="taskActionsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const form = document.getElementById('storyForm');
+        const previewBtn = document.getElementById('previewBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const previewResults = document.getElementById('previewResults');
+        const errorMessage = document.getElementById('errorMessage');
+        const contentTextarea = document.getElementById('content');
+        const autoApplyCheckbox = document.getElementById('autoApply');
+        
+        const projectId = '{{ project.id }}';
+        const storyId = '{{ story.id }}';
+        
+        // Get CSRF token
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+        
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('active');
+        }
+        
+        function hideError() {
+            errorMessage.classList.remove('active');
+        }
+        
+        function showLoading() {
+            loading.classList.add('active');
+            form.style.display = 'none';
+        }
+        
+        function hideLoading() {
+            loading.classList.remove('active');
+            form.style.display = 'block';
+        }
+        
+        function displayPreview(data) {
+            // Display impact badge
+            const impactBadge = document.getElementById('impactBadge');
+            impactBadge.textContent = data.impact_level;
+            impactBadge.className = 'impact-badge impact-' + data.impact_level.toLowerCase();
+            
+            // Display analysis
+            const analysisText = document.getElementById('analysisText');
+            analysisText.textContent = data.analysis;
+            
+            // Display task actions
+            const taskActionsList = document.getElementById('taskActionsList');
+            taskActionsList.innerHTML = '';
+            
+            if (data.task_actions && data.task_actions.length > 0) {
+                data.task_actions.forEach(action => {
+                    const actionItem = document.createElement('div');
+                    actionItem.className = 'task-action-item';
+                    
+                    let actionHtml = `<div class="action-type">${action.action}</div>`;
+                    actionHtml += `<div class="action-title">${action.title}</div>`;
+                    
+                    if (action.description) {
+                        actionHtml += `<div class="action-reason">${action.description}</div>`;
+                    }
+                    
+                    if (action.reason) {
+                        actionHtml += `<div class="action-reason">Reason: ${action.reason}</div>`;
+                    }
+                    
+                    actionItem.innerHTML = actionHtml;
+                    taskActionsList.appendChild(actionItem);
+                });
+            } else {
+                taskActionsList.innerHTML = '<p style="color: #666;">No task changes recommended</p>';
+            }
+            
+            previewResults.classList.add('active');
+        }
+        
+        // Preview functionality
+        previewBtn.addEventListener('click', async () => {
+            const content = contentTextarea.value.trim();
+            
+            if (!content) {
+                showError('Please enter story content first');
+                return;
+            }
+            
+            if (content.length < 10) {
+                showError('Story content is too short (minimum 10 characters)');
+                return;
+            }
+            
+            hideError();
+            showLoading();
+            previewResults.classList.remove('active');
+            
+            try {
+                console.log('Fetching preview...');
+                const response = await fetch(`/projects/${projectId}/stories/preview/api/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({ content })
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Preview failed');
+                }
+                
+                const data = await response.json();
+                console.log('Preview data:', data);
+                
+                if (data.success) {
+                    displayPreview(data);
+                } else {
+                    showError(data.error || 'Preview failed');
+                }
+            } catch (error) {
+                console.error('Preview error:', error);
+                showError('Network error: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        });
+        
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideError();
+            
+            const content = contentTextarea.value.trim();
+            const autoApply = autoApplyCheckbox.checked;
+            
+            if (!content) {
+                showError('Please enter story content');
+                return;
+            }
+            
+            if (content.length < 10) {
+                showError('Story content is too short (minimum 10 characters)');
+                return;
+            }
+            
+            showLoading();
+            
+            try {
+                console.log('Submitting story update...');
+                const response = await fetch(`/projects/${projectId}/stories/${storyId}/update/api/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        content: content,
+                        auto_apply_changes: autoApply
+                    })
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'Failed to update story');
+                }
+                
+                const data = await response.json();
+                console.log('Update successful:', data);
+                
+                if (data.success) {
+                    // Show preview if not auto-applying
+                    if (!autoApply) {
+                        hideLoading();
+                        displayPreview(data);
+                    } else {
+                        // Redirect after successful update with auto-apply
+                        if (data.redirect_url) {
+                            window.location.href = data.redirect_url;
+                        } else {
+                            window.location.href = `/projects/${projectId}/stories/${storyId}/`;
+                        }
+                    }
+                } else {
+                    hideLoading();
+                    showError(data.error || 'Update failed');
+                }
+            } catch (error) {
+                console.error('Update error:', error);
+                hideLoading();
+                showError(error.message || 'An error occurred while updating the story');
+            }
+        });
+    </script>
+</body>
+</html>

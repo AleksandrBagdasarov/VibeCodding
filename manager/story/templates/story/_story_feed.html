@@ -1,0 +1,155 @@
+<!-- Story Feed Component - Include in project detail page -->
+<style>
+    .story-feed {
+        background: white;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-top: 2rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .story-feed-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e5e5;
+    }
+    
+    .story-feed-header h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: #1a1a1a;
+    }
+    
+    .story-item-mini {
+        padding: 1rem;
+        border-left: 3px solid #FF6C37;
+        background: #f8f9fa;
+        border-radius: 4px;
+        margin-bottom: 1rem;
+    }
+    
+    .story-item-mini:last-child {
+        margin-bottom: 0;
+    }
+    
+    .story-meta-mini {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.75rem;
+        color: #666;
+        margin-bottom: 0.5rem;
+    }
+    
+    .impact-badge-mini {
+        padding: 0.125rem 0.5rem;
+        border-radius: 12px;
+        font-size: 0.625rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .impact-high { background: #fee; color: #dc3545; }
+    .impact-medium { background: #fff9e6; color: #ffc107; }
+    .impact-low { background: #e8f5e9; color: #28a745; }
+    
+    .story-content-mini {
+        color: #1a1a1a;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        margin-bottom: 0.5rem;
+    }
+    
+    .story-impact-mini {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.75rem;
+        color: #666;
+    }
+    
+    .story-impact-mini span {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+    
+    .story-impact-mini .count {
+        font-weight: 600;
+        color: #FF6C37;
+    }
+    
+    .empty-stories {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: #666;
+    }
+    
+    .empty-stories p {
+        margin-bottom: 1rem;
+    }
+    
+    .btn-link {
+        color: #FF6C37;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+    }
+    
+    .btn-link:hover {
+        color: #e55a2b;
+        text-decoration: underline;
+    }
+</style>
+
+<div class="story-feed">
+    <div class="story-feed-header">
+        <h3>📖 Recent Stories</h3>
+        <div>
+            <a href="{% url 'story_create' project.id %}" class="btn btn-link">+ Add Story</a>
+            {% if has_stories %}
+            <a href="{% url 'story_timeline' project.id %}" class="btn btn-link" style="margin-left: 0.5rem;">View All →</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if recent_stories %}
+        {% for story in recent_stories %}
+        <div class="story-item-mini">
+            <div class="story-meta-mini">
+                <span class="impact-badge-mini impact-{{ story.impact_level|lower }}">
+                    {{ story.impact_level }}
+                </span>
+                <span>{{ story.author.email }}</span>
+                <span>{{ story.created_at|timesince }} ago</span>
+            </div>
+            
+            <div class="story-content-mini">
+                {{ story.content|truncatewords:30 }}
+            </div>
+            
+            {% if story.tasks_created or story.tasks_modified or story.tasks_archived %}
+            <div class="story-impact-mini">
+                {% if story.tasks_created > 0 %}
+                <span><span class="count">{{ story.tasks_created }}</span> created</span>
+                {% endif %}
+                {% if story.tasks_modified > 0 %}
+                <span><span class="count">{{ story.tasks_modified }}</span> modified</span>
+                {% endif %}
+                {% if story.tasks_archived > 0 %}
+                <span><span class="count">{{ story.tasks_archived }}</span> archived</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-stories">
+            <p>No stories yet. Share context updates as your project evolves.</p>
+            <a href="{% url 'story_create' project.id %}" class="btn-link">+ Add First Story</a>
+        </div>
+    {% endif %}
+</div>

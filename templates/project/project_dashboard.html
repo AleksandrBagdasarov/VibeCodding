@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ project.title }} Dashboard - Cognitive Project Manager{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <div class="dashboard-header-top">
+            <a href="{% url 'project_detail' project.id %}" class="btn-back">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Back to Project Stories
+            </a>
+        </div>
+        
+        <div class="dashboard-title-section">
+            <h1>{{ project.title }}</h1>
+            <span class="badge badge-{{ project.status|lower }}">{{ project.get_status_display }}</span>
+        </div>
+
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <span class="stat-value">{{ stats.total_tasks }}</span>
+                <span class="stat-label">Total Tasks</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ stats.completed_tasks }}</span>
+                <span class="stat-label">Completed</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ stats.progress_percentage|floatformat:0 }}%</span>
+                <span class="stat-label">Progress</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="kanban-board">
+        <div class="kanban-column">
+            <div class="kanban-column-header">
+                <h3>To Do</h3>
+                <span class="task-count">{{ todo_tasks|length }}</span>
+            </div>
+            <div class="kanban-tasks">
+                {% for task in todo_tasks %}
+                <div class="kanban-task">
+                    <form method="post" action="{% url 'task_toggle' task.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="task-checkbox">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                        </button>
+                    </form>
+                    <div class="task-info">
+                        <h4>{{ task.title }}</h4>
+                        {% if task.description %}
+                        <p>{{ task.description|truncatewords:15 }}</p>
+                        {% endif %}
+                        {% if task.assigned_to %}
+                        <div class="task-assigned">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                <circle cx="6" cy="4" r="2" stroke="currentColor"/>
+                                <path d="M2 10C2 8 4 7 6 7C8 7 10 8 10 10" stroke="currentColor"/>
+                            </svg>
+                            {{ task.assigned_to.full_name|default:task.assigned_to.email }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="kanban-empty">No tasks</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="kanban-column">
+            <div class="kanban-column-header">
+                <h3>In Progress</h3>
+                <span class="task-count">{{ in_progress_tasks|length }}</span>
+            </div>
+            <div class="kanban-tasks">
+                {% for task in in_progress_tasks %}
+                <div class="kanban-task">
+                    <form method="post" action="{% url 'task_toggle' task.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="task-checkbox">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
+                            </svg>
+                        </button>
+                    </form>
+                    <div class="task-info">
+                        <h4>{{ task.title }}</h4>
+                        {% if task.description %}
+                        <p>{{ task.description|truncatewords:15 }}</p>
+                        {% endif %}
+                        {% if task.assigned_to %}
+                        <div class="task-assigned">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                <circle cx="6" cy="4" r="2" stroke="currentColor"/>
+                                <path d="M2 10C2 8 4 7 6 7C8 7 10 8 10 10" stroke="currentColor"/>
+                            </svg>
+                            {{ task.assigned_to.full_name|default:task.assigned_to.email }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="kanban-empty">No tasks</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="kanban-column">
+            <div class="kanban-column-header">
+                <h3>Done</h3>
+                <span class="task-count">{{ done_tasks|length }}</span>
+            </div>
+            <div class="kanban-tasks">
+                {% for task in done_tasks %}
+                <div class="kanban-task task-done">
+                    <form method="post" action="{% url 'task_toggle' task.id %}" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="task-checkbox task-checkbox-checked">
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                                <rect x="2" y="2" width="12" height="12" rx="2" fill="var(--n8n-green)"/>
+                                <path d="M5 8L7 10L11 6" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </form>
+                    <div class="task-info">
+                        <h4>{{ task.title }}</h4>
+                        {% if task.description %}
+                        <p>{{ task.description|truncatewords:15 }}</p>
+                        {% endif %}
+                        <div class="task-completed-time">
+                            Completed {{ task.completed_at|timesince }} ago
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="kanban-empty">No tasks</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.dashboard-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.dashboard-header {
+    margin-bottom: 32px;
+}
+
+.dashboard-header-top {
+    margin-bottom: 24px;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--n8n-text-light);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.btn-back:hover {
+    color: var(--n8n-orange);
+}
+
+.dashboard-title-section {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.dashboard-title-section h1 {
+    margin: 0;
+    font-size: 32px;
+    color: var(--n8n-text-dark);
+}
+
+.dashboard-stats {
+    display: flex;
+    gap: 16px;
+}
+
+.stat-card {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--n8n-border);
+    border-radius: 8px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.stat-card .stat-value {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--n8n-text-dark);
+}
+
+.stat-card .stat-label {
+    font-size: 14px;
+    color: var(--n8n-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.kanban-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.kanban-column {
+    background: white;
+    border: 1px solid var(--n8n-border);
+    border-radius: 8px;
+    padding: 16px;
+    min-height: 400px;
+}
+
+.kanban-column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--n8n-border);
+}
+
+.kanban-column-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--n8n-text-dark);
+}
+
+.task-count {
+    background: var(--n8n-bg-light);
+    color: var(--n8n-text-light);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.kanban-tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.kanban-task {
+    background: var(--n8n-bg-light);
+    border: 1px solid var(--n8n-border);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    gap: 12px;
+    transition: all 0.2s ease;
+}
+
+.kanban-task:hover {
+    border-color: var(--n8n-orange);
+    box-shadow: 0 2px 8px rgba(255, 108, 55, 0.1);
+}
+
+.kanban-task.task-done {
+    opacity: 0.7;
+}
+
+.task-checkbox {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.task-checkbox:hover {
+    transform: scale(1.1);
+}
+
+.task-checkbox svg {
+    color: var(--n8n-border);
+    transition: color 0.2s ease;
+}
+
+.task-checkbox:hover svg {
+    color: var(--n8n-orange);
+}
+
+.task-info {
+    flex: 1;
+}
+
+.task-info h4 {
+    margin: 0 0 6px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--n8n-text-dark);
+}
+
+.task-done h4 {
+    text-decoration: line-through;
+    color: var(--n8n-text-light);
+}
+
+.task-info p {
+    margin: 0 0 8px 0;
+    font-size: 12px;
+    color: var(--n8n-text-base);
+    line-height: 1.4;
+}
+
+.task-assigned, .task-completed-time {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--n8n-text-light);
+}
+
+.kanban-empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--n8n-text-light);
+    font-size: 14px;
+}
+
+@media (max-width: 768px) {
+    .kanban-board {
+        grid-template-columns: 1fr;
+    }
+    
+    .dashboard-stats {
+        flex-direction: column;
+    }
+}
+</style>
+{% endblock %}

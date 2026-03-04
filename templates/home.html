@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Cognitive PM{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top: 2rem;">
+    <!-- Welcome Header -->
+    <div style="margin-bottom: 2rem;">
+        <h1>Welcome back, {{ user.get_short_name }}! 🚀</h1>
+        <p class="text-muted">From chaos to context - let's build something amazing.</p>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+        <div class="card">
+            <h3 style="color: var(--n8n-orange); margin-bottom: 0.5rem;">{{ total_projects }}</h3>
+            <p class="text-muted">Active Projects</p>
+        </div>
+        <div class="card">
+            <h3 style="color: var(--n8n-success); margin-bottom: 0.5rem;">{{ completed_tasks }}</h3>
+            <p class="text-muted">Completed Tasks</p>
+        </div>
+        <div class="card">
+            <h3 style="color: var(--n8n-warning); margin-bottom: 0.5rem;">{{ active_tasks }}</h3>
+            <p class="text-muted">Active Tasks</p>
+        </div>
+    </div>
+    
+    <!-- Projects Section -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 class="card-title">Recent Projects</h2>
+            <a href="{% url 'project_create' %}" class="btn btn-primary">
+                <span>+ New Project</span>
+            </a>
+        </div>
+        
+        <div class="card-body">
+            {% if recent_projects %}
+                <div class="project-list">
+                    {% for item in recent_projects %}
+                    <div class="project-item">
+                        <div class="project-info">
+                            <h3>
+                                <a href="{% url 'project_detail' item.project.id %}">{{ item.project.title }}</a>
+                            </h3>
+                            <p class="text-muted">{{ item.project.description|truncatewords:15 }}</p>
+                            <div class="project-meta">
+                                <span class="badge badge-{{ item.project.status|lower }}">{{ item.project.get_status_display }}</span>
+                                <span class="text-muted">•</span>
+                                <span class="text-muted">{{ item.total_tasks }} tasks</span>
+                                <span class="text-muted">•</span>
+                                <span class="text-muted">{{ item.progress|floatformat:0 }}% complete</span>
+                            </div>
+                        </div>
+                        <div class="project-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: {{ item.progress }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div style="text-align: center; padding-top: 1rem; border-top: 1px solid var(--n8n-border); margin-top: 1rem;">
+                    <a href="{% url 'project_list' %}" class="btn-link">View All Projects →</a>
+                </div>
+            {% else %}
+                <!-- Empty State -->
+                <div style="text-align: center; padding: 3rem 1rem;">
+                    <div style="font-size: 64px; margin-bottom: 1rem;">🎯</div>
+                    <h3 style="margin-bottom: 0.5rem;">No Projects Yet</h3>
+                    <p class="text-muted" style="margin-bottom: 1.5rem;">
+                        Start your first project and let AI help you break it down into actionable tasks.
+                    </p>
+                    <a href="{% url 'project_create' %}" class="btn btn-primary btn-lg">
+                        Create Your First Project
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Getting Started Guide -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Getting Started</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 1rem;">
+                <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <div style="width: 32px; height: 32px; background: var(--n8n-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; flex-shrink: 0;">1</div>
+                    <div>
+                        <h4 style="margin-bottom: 0.25rem;">Create a Project</h4>
+                        <p class="text-muted" style="font-size: 13px;">Tell us your goal, and our AI will help structure it.</p>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <div style="width: 32px; height: 32px; background: var(--n8n-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; flex-shrink: 0;">2</div>
+                    <div>
+                        <h4 style="margin-bottom: 0.25rem;">Add Stories</h4>
+                        <p class="text-muted" style="font-size: 13px;">Update your project context as things evolve.</p>
+                    </div>
+                </div>
+                
+                <div style="display: flex; gap: 1rem; align-items: flex-start;">
+                    <div style="width: 32px; height: 32px; background: var(--n8n-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; flex-shrink: 0;">3</div>
+                    <div>
+                        <h4 style="margin-bottom: 0.25rem;">Execute Tasks</h4>
+                        <p class="text-muted" style="font-size: 13px;">Let AI help execute tasks or assign them to team members.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.project-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.project-item {
+    padding: 1rem;
+    border: 1px solid var(--n8n-border);
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.project-item:hover {
+    border-color: var(--n8n-orange);
+    box-shadow: 0 2px 8px rgba(255, 108, 55, 0.1);
+}
+
+.project-info h3 {
+    margin: 0 0 0.5rem 0;
+    font-size: 18px;
+}
+
+.project-info h3 a {
+    color: var(--n8n-text-dark);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.project-info h3 a:hover {
+    color: var(--n8n-orange);
+}
+
+.project-info p {
+    margin: 0 0 0.75rem 0;
+}
+
+.project-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 14px;
+}
+
+.project-progress {
+    margin-top: 1rem;
+}
+
+.progress-bar {
+    height: 6px;
+    background: var(--n8n-bg-light);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--n8n-green) 0%, var(--n8n-orange) 100%);
+    transition: width 0.3s ease;
+}
+</style>
+{% endblock %}

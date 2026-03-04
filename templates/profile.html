@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Profile - Cognitive PM{% endblock %}
+
+{% block content %}
+<div class="container-sm" style="padding-top: 2rem;">
+    <h1 style="margin-bottom: 2rem;">User Profile</h1>
+    
+    <!-- Profile Info Card -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-header">
+            <h2 class="card-title">Account Information</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2rem;">
+                <div style="width: 80px; height: 80px; background: var(--n8n-orange); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 32px; font-weight: 600;">
+                    {{ user.get_short_name|slice:":1"|upper }}
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 0.25rem;">{{ user.get_full_name }}</h3>
+                    <p class="text-muted">{{ user.email }}</p>
+                    <p class="text-muted" style="font-size: 12px;">Member since {{ user.date_joined|date:"F Y" }}</p>
+                </div>
+            </div>
+            
+            {% if success %}
+            <div class="alert alert-success">
+                <span>{{ success }}</span>
+            </div>
+            {% endif %}
+            
+            {% if errors %}
+            <div class="alert alert-error">
+                <div>
+                    {% for field, error_list in errors.items %}
+                        {% for error in error_list %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <form method="post" action="{% url 'profile' %}">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="full_name" class="form-label">Full Name</label>
+                    <input 
+                        type="text" 
+                        id="full_name" 
+                        name="full_name" 
+                        class="form-input" 
+                        placeholder="Your full name"
+                        value="{{ user.full_name }}"
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        class="form-input" 
+                        value="{{ user.email }}"
+                        disabled
+                    >
+                    <p class="form-help">Email cannot be changed for security reasons</p>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Change Password Card -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <div class="card-header">
+            <h2 class="card-title">Change Password</h2>
+        </div>
+        <div class="card-body">
+            <form method="post" action="{% url 'change_password' %}">
+                {% csrf_token %}
+                
+                <div class="form-group">
+                    <label for="old_password" class="form-label">Current Password</label>
+                    <input 
+                        type="password" 
+                        id="old_password" 
+                        name="old_password" 
+                        class="form-input" 
+                        placeholder="Enter current password"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="new_password" class="form-label">New Password</label>
+                    <input 
+                        type="password" 
+                        id="new_password" 
+                        name="new_password" 
+                        class="form-input" 
+                        placeholder="At least 8 characters"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <label for="new_password_confirm" class="form-label">Confirm New Password</label>
+                    <input 
+                        type="password" 
+                        id="new_password_confirm" 
+                        name="new_password_confirm" 
+                        class="form-input" 
+                        placeholder="Re-enter new password"
+                        required
+                    >
+                </div>
+                
+                <button type="submit" class="btn btn-primary">
+                    Update Password
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Account Stats -->
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Account Statistics</h2>
+        </div>
+        <div class="card-body">
+            <div style="display: grid; gap: 1rem;">
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--n8n-border);">
+                    <span class="text-muted">Total Projects</span>
+                    <span style="font-weight: 600;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--n8n-border);">
+                    <span class="text-muted">Completed Tasks</span>
+                    <span style="font-weight: 600;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid var(--n8n-border);">
+                    <span class="text-muted">Active Stories</span>
+                    <span style="font-weight: 600;">0</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding: 0.75rem 0;">
+                    <span class="text-muted">Account Status</span>
+                    <span style="color: var(--n8n-success); font-weight: 600;">● Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Cognitive Project Manager{% endblock %}</title>
+    
+    <!-- Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="{% url 'home' %}" class="navbar-brand">
+                <div class="navbar-brand-icon">CP</div>
+                <span>Cognitive PM</span>
+            </a>
+            
+            <ul class="navbar-nav">
+                <li><a href="{% url 'home' %}" class="navbar-link">Dashboard</a></li>
+                <li><a href="{% url 'project_list' %}" class="navbar-link">Projects</a></li>
+                <li><a href="{% url 'profile' %}" class="navbar-link">Profile</a></li>
+                <li><a href="{% url 'logout' %}" class="navbar-link">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <!-- Messages -->
+    {% if messages %}
+    <div class="container">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer style="padding: 2rem; text-align: center; color: var(--n8n-text-light); font-size: 13px;">
+        <p>&copy; 2026 Cognitive Project Manager. AI-powered project management.</p>
+    </footer>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

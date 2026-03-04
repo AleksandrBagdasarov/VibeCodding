@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Projects - Cognitive Project Manager{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-header-content">
+        <h1>My Projects</h1>
+        <p class="text-muted">Manage your goals and track progress</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'project_create' %}" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="margin-right: 8px;">
+                <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            Create Project
+        </a>
+    </div>
+</div>
+
+{% if projects %}
+<div class="projects-grid">
+    {% for item in projects %}
+    <div class="project-card">
+        <div class="project-card-header">
+            <h3>
+                <a href="{% url 'project_detail' item.project.id %}">{{ item.project.title }}</a>
+            </h3>
+            <span class="badge badge-{{ item.project.status|lower }}">{{ item.project.get_status_display }}</span>
+        </div>
+        
+        <p class="project-description">{{ item.project.description|truncatewords:20 }}</p>
+        
+        <div class="project-stats">
+            <div class="stat-item">
+                <span class="stat-label">Tasks</span>
+                <span class="stat-value">{{ item.completed_tasks }}/{{ item.total_tasks }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Progress</span>
+                <span class="stat-value">{{ item.progress|floatformat:0 }}%</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Owner</span>
+                <span class="stat-value">{{ item.project.owner.full_name|default:item.project.owner.email }}</span>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ item.progress }}%"></div>
+        </div>
+        
+        <div class="project-card-footer">
+            <span class="text-muted">Created {{ item.project.created_at|timesince }} ago</span>
+            <a href="{% url 'project_detail' item.project.id %}" class="btn-link">View Details →</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if total_projects > 0 %}
+<div class="projects-summary">
+    <p class="text-muted">Showing {{ total_projects }} project{{ total_projects|pluralize }}</p>
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">
+        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+            <rect x="12" y="12" width="40" height="40" rx="4" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 24H52M24 12V52M32 24V52M40 24V52" stroke="currentColor" stroke-width="2"/>
+        </svg>
+    </div>
+    <h2>No Projects Yet</h2>
+    <p>Start by creating your first project using our AI-powered assistant</p>
+    <a href="{% url 'project_create' %}" class="btn btn-primary" style="margin-top: 24px;">
+        Create Your First Project
+    </a>
+</div>
+{% endif %}
+
+<style>
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--n8n-border);
+}
+
+.page-header-content h1 {
+    margin: 0 0 4px 0;
+    font-size: 28px;
+    color: var(--n8n-text-dark);
+}
+
+.page-header-content .text-muted {
+    margin: 0;
+    color: var(--n8n-text-light);
+}
+
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.project-card {
+    background: white;
+    border: 1px solid var(--n8n-border);
+    border-radius: 8px;
+    padding: 24px;
+    transition: all 0.2s ease;
+}
+
+.project-card:hover {
+    border-color: var(--n8n-orange);
+    box-shadow: 0 4px 12px rgba(255, 108, 55, 0.1);
+    transform: translateY(-2px);
+}
+
+.project-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.project-card-header h3 {
+    margin: 0;
+    font-size: 18px;
+    flex: 1;
+}
+
+.project-card-header h3 a {
+    color: var(--n8n-text-dark);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.project-card-header h3 a:hover {
+    color: var(--n8n-orange);
+}
+
+.badge {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.badge-planning {
+    background: #E3F2FD;
+    color: #1976D2;
+}
+
+.badge-active {
+    background: #E8F5E9;
+    color: #388E3C;
+}
+
+.badge-on_hold {
+    background: #FFF3E0;
+    color: #F57C00;
+}
+
+.badge-completed {
+    background: #E8F5E9;
+    color: #2E7D32;
+}
+
+.badge-archived {
+    background: #F5F5F5;
+    color: #757575;
+}
+
+.project-description {
+    color: var(--n8n-text-base);
+    margin: 12px 0;
+    line-height: 1.5;
+}
+
+.project-stats {
+    display: flex;
+    justify-content: space-between;
+    margin: 16px 0;
+    padding: 12px 0;
+    border-top: 1px solid var(--n8n-border);
+    border-bottom: 1px solid var(--n8n-border);
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.stat-label {
+    font-size: 12px;
+    color: var(--n8n-text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--n8n-text-dark);
+}
+
+.progress-bar {
+    height: 8px;
+    background: var(--n8n-bg-light);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 16px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--n8n-green) 0%, var(--n8n-orange) 100%);
+    transition: width 0.3s ease;
+}
+
+.project-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+}
+
+.projects-summary {
+    text-align: center;
+    padding: 16px;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 60px 24px;
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.empty-state-icon {
+    color: var(--n8n-border);
+    margin-bottom: 24px;
+}
+
+.empty-state h2 {
+    margin: 0 0 12px 0;
+    color: var(--n8n-text-dark);
+}
+
+.empty-state p {
+    color: var(--n8n-text-light);
+    font-size: 16px;
+}
+</style>
+{% endblock %}
